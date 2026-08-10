@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聯新國際醫院 · AI 智慧公關與衛教助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFF2ED;
+    --card:#FFFFFF;
+    --ink:#12241F;
+    --ink-soft:#4B564E;
+    --teal:#1F5E56;
+    --teal-deep:#0B2E2A;
+    --gold:#C68A3E;
+    --gold-soft:#F3E4CB;
+    --brick:#A24A38;
+    --brick-soft:#F3E0DA;
+    --line:#D8DED7;
+    --line-strong:#B9C2B7;
+    --radius:10px;
+    --shadow:0 1px 0 rgba(11,46,42,0.04);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans TC','Noto Sans',sans-serif;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--gold-soft);}
+  a{color:var(--teal);}
+
+  /* ---------- Header / duty board ---------- */
+  .board{
+    background:var(--teal-deep);
+    color:#EAF1EC;
+    padding:28px clamp(16px,4vw,48px) 22px;
+    border-bottom:4px solid var(--gold);
+  }
+  .board-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .board-id{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    color:#BFD8CE;
+    border:1px solid rgba(234,241,236,0.28);
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:14px;
+  }
+  .board-id .dot{width:6px;height:6px;border-radius:50%;background:#7ED9A6;box-shadow:0 0 0 3px rgba(126,217,166,0.18);}
+  .board h1{
+    font-family:'Noto Serif TC',serif;
+    font-weight:700;
+    font-size:clamp(24px,3.4vw,34px);
+    margin:0 0 6px;
+    letter-spacing:.02em;
+  }
+  .board p.sub{
+    margin:0;
+    color:#BFD8CE;
+    font-size:14.5px;
+  }
+  .board-meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:#9FC0B2;
+    text-align:right;
+    line-height:1.9;
+  }
+
+  /* ---------- API key strip ---------- */
+  .keystrip{
+    margin-top:18px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(234,241,236,0.18);
+    border-radius:var(--radius);
+    padding:12px 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .keystrip label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:#BFD8CE;
+    white-space:nowrap;
+  }
+  .keystrip input[type="password"],
+  .keystrip input[type="text"]{
+    flex:1;
+    min-width:220px;
+    background:rgba(255,255,255,0.9);
+    border:1px solid transparent;
+    border-radius:6px;
+    padding:8px 10px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    color:var(--ink);
+  }
+  .keystrip input:focus{outline:2px solid var(--gold);outline-offset:1px;}
+  .keystrip button{
+    font-family:'Noto Sans TC',sans-serif;
+    font-size:13px;
+    font-weight:500;
+    background:var(--gold);
+    color:#3A2707;
+    border:none;
+    border-radius:6px;
+    padding:8px 14px;
+    cursor:pointer;
+  }
+  .keystrip button:hover{background:#D69A4B;}
+  .keystrip button.ghost{
+    background:transparent;
+    border:1px solid rgba(234,241,236,0.35);
+    color:#EAF1EC;
+  }
+  .keystrip button.ghost:hover{background:rgba(255,255,255,0.08);}
+  .keystrip .kstatus{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:#9FC0B2;
+  }
+  .keystrip .kstatus .kdot{width:7px;height:7px;border-radius:50%;background:#7A8A80;}
+  .keystrip .kstatus.ok .kdot{background:#7ED9A6;}
+  .keystrip small{
+    width:100%;
+    color:#9FC0B2;
+    font-size:11.5px;
+  }
+
+  /* ---------- Layout ---------- */
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px clamp(16px,4vw,48px) 64px;
+    display:grid;
+    grid-template-columns:250px 1fr;
+    gap:24px;
+    align-items:start;
+  }
+  @media (max-width:820px){
+    .wrap{grid-template-columns:1fr;}
+  }
+
+  /* ---------- Chart-tab sidebar ---------- */
+  .tabs{
+    position:sticky;
+    top:20px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .tab{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:5px solid var(--tab-color,var(--teal));
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:13px 14px;
+    cursor:pointer;
+    text-align:left;
+    font-family:'Noto Sans TC',sans-serif;
+    box-shadow:var(--shadow);
+  }
+  .tab .tno{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    letter-spacing:.06em;
+    display:block;
+    margin-bottom:3px;
+  }
+  .tab .tname{font-size:14.5px;font-weight:500;color:var(--ink);}
+  .tab .tdesc{font-size:12px;color:var(--ink-soft);margin-top:3px;}
+  .tab.active{
+    background:var(--teal-deep);
+    border-color:var(--teal-deep);
+  }
+  .tab.active .tname,.tab.active .tno,.tab.active .tdesc{color:#EAF1EC;}
+  .tab:hover:not(.active){border-color:var(--line-strong);}
+
+  .sidenote{
+    font-size:12px;
+    color:var(--ink-soft);
+    background:var(--card);
+    border:1px dashed var(--line-strong);
+    border-radius:var(--radius);
+    padding:12px;
+    margin-top:4px;
+  }
+
+  /* ---------- Panels ---------- */
+  .panel{display:none;}
+  .panel.active{display:block;}
+  .panel-head{margin-bottom:18px;}
+  .panel-head .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    color:var(--panel-color,var(--teal));
+    display:block;
+    margin-bottom:6px;
+  }
+  .panel-head h2{
+    font-family:'Noto Serif TC',serif;
+    font-size:22px;
+    margin:0 0 6px;
+  }
+  .panel-head p{margin:0;color:var(--ink-soft);font-size:13.5px;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:20px;
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:600px){.grid2{grid-template-columns:1fr;}}
+
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:500;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .field input[type="text"],
+  .field textarea,
+  .field select{
+    width:100%;
+    border:1px solid var(--line-strong);
+    border-radius:7px;
+    padding:9px 11px;
+    font-family:'Noto Sans TC',sans-serif;
+    font-size:13.5px;
+    color:var(--ink);
+    background:#FCFDFB;
+  }
+  .field textarea{resize:vertical;min-height:78px;}
+  .field input:focus,.field textarea:focus,.field select:focus{
+    outline:2px solid var(--panel-color,var(--teal));
+    outline-offset:1px;
+    border-color:transparent;
+  }
+
+  .run-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--panel-color,var(--teal));
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:11px 18px;
+    font-size:14px;
+    font-weight:500;
+    cursor:pointer;
+    font-family:'Noto Sans TC',sans-serif;
+  }
+  .run-btn:hover{filter:brightness(1.08);}
+  .run-btn:disabled{opacity:.55;cursor:not-allowed;}
+  .run-btn .spin{
+    width:13px;height:13px;border-radius:50%;
+    border:2px solid rgba(255,255,255,0.4);
+    border-top-color:#fff;
+    display:none;
+    animation:spin .8s linear infinite;
+  }
+  .run-btn.loading .spin{display:inline-block;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .errbox{
+    margin-top:12px;
+    background:var(--brick-soft);
+    color:#6E2E20;
+    border:1px solid #E1B7A9;
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:13.5px;
+    display:none;
+    font-weight:500;
+    line-height:1.6;
+  }
+  .errbox.show{display:block;}
+  .errbox .hint{
+    display:block;
+    margin-top:6px;
+    font-weight:400;
+    font-size:12.5px;
+    color:#8A4531;
+  }
+
+  /* ---------- Output ---------- */
+  .out-wrap{display:none;}
+  .out-wrap.show{display:block;}
+  .out-block{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    margin-bottom:14px;
+    overflow:hidden;
+  }
+  .out-block h3{
+    margin:0;
+    font-size:13px;
+    font-weight:500;
+    background:#F5F7F3;
+    border-bottom:1px solid var(--line);
+    padding:10px 14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:.02em;
+    color:var(--ink-soft);
+  }
+  .out-block .copy{
+    background:none;border:1px solid var(--line-strong);
+    border-radius:6px;padding:4px 9px;font-size:11px;cursor:pointer;
+    color:var(--ink-soft);font-family:'Noto Sans TC',sans-serif;
+  }
+  .out-block .copy:hover{background:#EFF2ED;}
+  .out-block .body{padding:16px;white-space:pre-wrap;font-size:14px;}
+  .out-block .body.tight{white-space:normal;}
+  .qa-pair{border-top:1px dashed var(--line);padding:12px 0;}
+  .qa-pair:first-child{border-top:none;padding-top:0;}
+  .qa-pair .q{font-weight:500;margin-bottom:4px;}
+  .qa-pair .q::before{content:"媒體提問｜";color:var(--brick);font-weight:500;}
+  .qa-pair .a::before{content:"建議回應｜";color:var(--teal);font-weight:500;}
+  .tag-row{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;}
+  .tag{
+    background:var(--gold-soft);color:#6B4A19;font-size:12.5px;
+    padding:6px 11px;border-radius:999px;
+  }
+  .oline{border-top:1px dashed var(--line);padding:12px 16px;}
+  .oline:first-child{border-top:none;}
+  .oline h4{margin:0 0 4px;font-size:13.5px;}
+  .oline p{margin:0;font-size:13.5px;color:var(--ink-soft);}
+
+  .skeleton{
+    display:none;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px;margin-top:12px;
+  }
+  .skeleton.show{display:block;}
+  .skel-line{height:11px;background:#E7ECE4;border-radius:4px;margin-bottom:9px;animation:pulse 1.3s ease-in-out infinite;}
+  .skel-line:nth-child(2){width:88%;}
+  .skel-line:nth-child(3){width:65%;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.45;}}
+
+  .foot{
+    max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 40px;
+    color:var(--ink-soft);font-size:12px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .spin,.skel-line{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="board">
+  <div class="board-top">
+    <div>
+      <span class="board-id"><span class="dot"></span>PR-01 · 公關企劃部</span>
+      <h1>聯新國際醫院 — AI 智慧公關與衛教助手</h1>
+      <p class="sub">原型 Prototype · 衛教內容 / 新聞稿 / 危機應對 / 採訪企劃，四項工具一次到位</p>
+    </div>
+    <div class="board-meta">
+      LIANXIN INTERNATIONAL HOSPITAL<br>
+      PUBLIC RELATIONS DESK<br>
+      STATUS：草案產生器 · 內部使用
+    </div>
+  </div>
+
+  <div class="keystrip">
+    <label for="workerurl">後端服務網址</label>
+    <input type="text" id="workerurl" placeholder="https://your-worker.workers.dev" autocomplete="off">
+    <button id="saveKey" type="button">儲存於本次瀏覽</button>
+    <span class="kstatus" id="kstatus"><span class="kdot"></span>尚未設定</span>
+    <small>這個網址指向安全轉發請求的中繼服務，API Key 存放在該服務端，不會出現在此網頁或瀏覽器中。網址僅保留在本次瀏覽記憶體中，重新整理頁面後需要重新輸入。</small>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" data-panel="p1" style="--tab-color:#1F5E56" onclick="switchTab('p1')">
+      <span class="tno">MODULE 01</span>
+      <span class="tname">衛教與社群貼文生成</span>
+      <span class="tdesc">部落格 / FB / IG / 短影音腳本</span>
+    </button>
+    <button class="tab" data-panel="p2" style="--tab-color:#C68A3E" onclick="switchTab('p2')">
+      <span class="tno">MODULE 02</span>
+      <span class="tname">媒體新聞稿助手</span>
+      <span class="tdesc">5W1H 標準格式初稿</span>
+    </button>
+    <button class="tab" data-panel="p3" style="--tab-color:#A24A38" onclick="switchTab('p3')">
+      <span class="tno">MODULE 03</span>
+      <span class="tname">危機公關 Q&amp;A 擬答</span>
+      <span class="tdesc">同理心回應 + 媒體問答</span>
+    </button>
+    <button class="tab" data-panel="p4" style="--tab-color:#0B2E2A" onclick="switchTab('p4')">
+      <span class="tno">MODULE 04</span>
+      <span class="tname">醫師採訪提綱</span>
+      <span class="tdesc">切入點 + 大綱 + 提問清單</span>
+    </button>
+    <div class="sidenote">這是內部草稿產生工具，所有輸出請由公關人員審核、依醫院命名與法規調整後再對外發布。</div>
+  </div>
+
+  <div class="content">
+
+    <!-- MODULE 1 -->
+    <div class="panel active" id="p1" style="--panel-color:#1F5E56">
+      <div class="panel-head">
+        <span class="eyebrow">MODULE 01 / CONTENT ENGINE</span>
+        <h2>衛教文章與社群貼文生成器</h2>
+        <p>輸入一個醫學主題，一次產出部落格文章、FB 貼文、IG 圖卡文案與短影音腳本，一人公關也能多平台輸出。</p>
+      </div>
+      <div class="card">
+        <div class="field">
+          <label for="m1-topic">醫學主題 / 特色醫療</label>
+          <input type="text" id="m1-topic" placeholder="例如：夏天如何預防心血管疾病、聯新特色醫療：骨科微創手術">
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="m1-tone">語氣風格</label>
+            <select id="m1-tone">
+              <option value="親切易懂，像朋友一樣叮嚀衛教觀念">親切易懂（一般民眾）</option>
+              <option value="專業穩重，強調醫學實證與數據">專業穩重（強調實證）</option>
+              <option value="溫暖鼓勵，適合病友與家屬閱讀">溫暖鼓勵（病友家屬）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="m1-audience">目標受眾</label>
+            <input type="text" id="m1-audience" placeholder="例如：40 歲以上上班族、術後照護家屬" value="社區居民與門診病患">
+          </div>
+        </div>
+        <button class="run-btn" onclick="runModule1()"><span class="spin"></span>生成內容</button>
+        <div class="errbox" id="m1-err"></div>
+      </div>
+      <div class="skeleton" id="m1-skel"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div>
+      <div class="out-wrap" id="m1-out"></div>
+    </div>
+
+    <!-- MODULE 2 -->
+    <div class="panel" id="p2" style="--panel-color:#C68A3E">
+      <div class="panel-head">
+        <span class="eyebrow">MODULE 02 / NEWSROOM</span>
+        <h2>媒體新聞稿寫作助手</h2>
+        <p>輸入事件資訊，依 5W1H 標準新聞稿格式自動生成標頭、引言、內文與公關聯絡資訊初稿。</p>
+      </div>
+      <div class="card">
+        <div class="grid2">
+          <div class="field">
+            <label for="m2-type">新聞類型</label>
+            <select id="m2-type">
+              <option value="新設備／新技術進駐">新設備／新技術進駐</option>
+              <option value="新醫療團隊／醫師加入">新醫療團隊／醫師加入</option>
+              <option value="義診／社區健康活動">義診／社區健康活動</option>
+              <option value="院內獲獎／評鑑佳績">院內獲獎／評鑑佳績</option>
+              <option value="其他院務公告">其他院務公告</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="m2-date">預計發布日期</label>
+            <input type="text" id="m2-date" placeholder="例如：2026 年 8 月 20 日">
+          </div>
+        </div>
+        <div class="field">
+          <label for="m2-desc">事件描述（越詳細，草稿越準確）</label>
+          <textarea id="m2-desc" placeholder="例如：引進達文西手術系統，由外科部主任主持，預計每月服務 X 例，8/20 舉辦啟用記者會"></textarea>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="m2-contact-name">公關聯絡人</label>
+            <input type="text" id="m2-contact-name" placeholder="姓名 / 職稱">
+          </div>
+          <div class="field">
+            <label for="m2-contact-info">聯絡方式</label>
+            <input type="text" id="m2-contact-info" placeholder="電話 / Email">
+          </div>
+        </div>
+        <button class="run-btn" onclick="runModule2()"><span class="spin"></span>生成新聞稿初稿</button>
+        <div class="errbox" id="m2-err"></div>
+      </div>
+      <div class="skeleton" id="m2-skel"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div>
+      <div class="out-wrap" id="m2-out"></div>
+    </div>
+
+    <!-- MODULE 3 -->
+    <div class="panel" id="p3" style="--panel-color:#A24A38">
+      <div class="panel-head">
+        <span class="eyebrow">MODULE 03 / RESPONSE DESK</span>
+        <h2>醫院公關危機 Q&amp;A 擬答生成</h2>
+        <p>輸入常見的醫療糾紛、突發事件或媒體質疑，產生具同理心且符合醫療法規精神的回應草稿，僅供內部參考，正式回應仍須法務與醫療團隊審核。</p>
+      </div>
+      <div class="card">
+        <div class="field">
+          <label for="m3-type">事件類型</label>
+          <select id="m3-type">
+            <option value="等候時間過長">民眾投訴等候時間過長</option>
+            <option value="醫療爭議或糾紛">醫療爭議或糾紛</option>
+            <option value="服務態度投訴">服務態度投訴</option>
+            <option value="院內突發事件（如跌倒、感染事件）">院內突發事件（如跌倒、感染事件）</option>
+            <option value="其他媒體質疑">其他媒體質疑</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="m3-desc">事件描述</label>
+          <textarea id="m3-desc" placeholder="例如：民眾在網路投訴急診等候超過 4 小時，情緒激動，媒體記者已致電詢問"></textarea>
+        </div>
+        <button class="run-btn" onclick="runModule3()"><span class="spin"></span>生成擬答草稿</button>
+        <div class="errbox" id="m3-err"></div>
+      </div>
+      <div class="skeleton" id="m3-skel"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div>
+      <div class="out-wrap" id="m3-out"></div>
+    </div>
+
+    <!-- MODULE 4 -->
+    <div class="panel" id="p4" style="--panel-color:#0B2E2A">
+      <div class="panel-head">
+        <span class="eyebrow">MODULE 04 / INTERVIEW DESK</span>
+        <h2>院區特色醫療 / 醫師亮點採訪提綱</h2>
+        <p>輸入醫師科別與專長，產生採訪大綱與媒體曝光切入點，方便主動聯繫院內醫師規劃報導。</p>
+      </div>
+      <div class="card">
+        <div class="grid2">
+          <div class="field">
+            <label for="m4-dept">科別</label>
+            <input type="text" id="m4-dept" placeholder="例如：骨科、心臟內科、婦產科">
+          </div>
+          <div class="field">
+            <label for="m4-name">醫師姓名（選填）</label>
+            <input type="text" id="m4-name" placeholder="例如：王大明 主任">
+          </div>
+        </div>
+        <div class="field">
+          <label for="m4-specialty">專長 / 特色醫療</label>
+          <textarea id="m4-specialty" placeholder="例如：微創脊椎手術、運動傷害復健、擅長與病患溝通治療計畫"></textarea>
+        </div>
+        <div class="field">
+          <label for="m4-angle">希望切入的方向（選填）</label>
+          <input type="text" id="m4-angle" placeholder="例如：中秋節銀髮族關節保養、開學季兒童運動傷害">
+        </div>
+        <button class="run-btn" onclick="runModule4()"><span class="spin"></span>生成採訪提綱</button>
+        <div class="errbox" id="m4-err"></div>
+      </div>
+      <div class="skeleton" id="m4-skel"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div>
+      <div class="out-wrap" id="m4-out"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="foot">聯新國際醫院公關企劃部 · 內部草稿產生工具原型 · 所有 AI 產出內容皆須人工審核後始得對外發布</div>
+
+<script>
+let workerUrl = '';
+
+const keyInput = document.getElementById('workerurl');
+const saveKeyBtn = document.getElementById('saveKey');
+const kstatus = document.getElementById('kstatus');
+
+saveKeyBtn.addEventListener('click', () => {
+  workerUrl = keyInput.value.trim().replace(/\/+$/, '');
+  if (workerUrl) {
+    kstatus.classList.add('ok');
+    kstatus.innerHTML = '<span class="kdot"></span>已設定，本次瀏覽可用';
+  } else {
+    kstatus.classList.remove('ok');
+    kstatus.innerHTML = '<span class="kdot"></span>尚未設定';
+  }
+});
+
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.panel === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+}
+
+function escapeHtml(str) {
+  return (str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '已複製';
+    setTimeout(() => { btn.textContent = old; }, 1500);
+  });
+}
+
+async function callClaude(system, userPrompt) {
+  if (!workerUrl) {
+    throw new Error('請先在最上方輸入後端服務網址並按「儲存於本次瀏覽」。');
+  }
+
+  let response;
+  try {
+    response = await fetch(workerUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 4096,
+        system: system,
+        messages: [{ role: 'user', content: userPrompt }]
+      })
+    });
+  } catch (networkErr) {
+    console.error('Network error calling proxy:', networkErr);
+    const e = new Error('連線失敗，無法連上後端服務網址，請確認網址貼對，且該服務已成功部署。');
+    e.hint = '技術細節已印在瀏覽器 Console（F12）中。';
+    throw e;
+  }
+
+  if (!response.ok) {
+    let errText = '';
+    try { errText = await response.text(); } catch (_) {}
+    console.error('Proxy / API error', response.status, errText);
+    let msg;
+    if (response.status === 401) {
+      msg = 'API Key 無效，請檢查後端服務中設定的 ANTHROPIC_API_KEY 是否正確。';
+    } else if (response.status === 429) {
+      msg = '請求太頻繁或額度已用完（429）。稍等一下再試，或檢查 console.anthropic.com 的 Usage / Billing 額度。';
+    } else if (response.status === 403) {
+      msg = '沒有權限使用這個 API（403），請確認金鑰所屬帳號有可用額度。';
+    } else {
+      msg = '呼叫失敗（狀態碼 ' + response.status + '）。';
+    }
+    const e = new Error(msg);
+    e.hint = errText ? ('伺服器回應：' + errText.slice(0, 220)) : '';
+    throw e;
+  }
+
+  const data = await response.json();
+  const textBlocks = (data.content || []).filter(b => b.type === 'text').map(b => b.text);
+  let raw = textBlocks.join('\n').trim();
+  raw = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    console.error('JSON parse failed. Raw response:', raw);
+    const looksTruncated = !raw.trim().endsWith('}');
+    const e2 = new Error(looksTruncated
+      ? 'AI 的回覆在寫完之前被截斷了，請重新按一次「生成」試試（通常重試就會正常）。'
+      : 'AI 回傳格式無法解析，請重新按一次「生成」。');
+    e2.hint = '技術細節（截斷內容）已印在瀏覽器 Console 中。';
+    throw e2;
+  }
+}
+
+function setLoading(modKey, isLoading) {
+  const btn = document.querySelector('#p' + modKey.slice(1) + ' .run-btn');
+  const skel = document.getElementById(modKey + '-skel');
+  const out = document.getElementById(modKey + '-out');
+  const err = document.getElementById(modKey + '-err');
+  err.classList.remove('show');
+  if (isLoading) {
+    btn.disabled = true;
+    btn.classList.add('loading');
+    skel.classList.add('show');
+    out.classList.remove('show');
+  } else {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    skel.classList.remove('show');
+  }
+}
+
+function showError(modKey, msg, hint) {
+  const err = document.getElementById(modKey + '-err');
+  err.innerHTML = '';
+  err.appendChild(document.createTextNode(msg));
+  if (hint) {
+    const h = document.createElement('span');
+    h.className = 'hint';
+    h.textContent = hint;
+    err.appendChild(h);
+  }
+  err.classList.add('show');
+  err.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ---------- Module 1 ---------- */
+async function runModule1() {
+  const topic = document.getElementById('m1-topic').value.trim();
+  const tone = document.getElementById('m1-tone').value;
+  const audience = document.getElementById('m1-audience').value.trim() || '社區居民與門診病患';
+  if (!topic) { showError('m1', '請輸入醫學主題或特色醫療項目。'); return; }
+
+  setLoading('m1', true);
+  try {
+    const system = '你是台灣醫院公關企劃部的資深衛教內容編輯，熟悉衛教文案與社群平台文案撰寫規範，語言為繁體中文。只能輸出一個 JSON 物件，不要任何前言、說明或 Markdown code fence，鍵值為 blog_title, blog_body, fb_post, ig_caption, video_script，全部為字串。為避免輸出過長被截斷，請嚴格控制長度：blog_body 700 字以內、fb_post 150 字以內、ig_caption 100 字以內、video_script 200 字以內。分段清楚，不使用誇大療效字眼，不做個人化醫療建議，結尾提醒如有不適請洽專業醫療人員。務必確保輸出是完整且格式正確的 JSON，字串內的雙引號需正確跳脫。';
+    const user = '醫院名稱：聯新國際醫院\n主題：' + topic + '\n語氣風格：' + tone + '\n目標受眾：' + audience + '\n請產生：1) blog_title 部落格標題 2) blog_body 約800字衛教部落格文章 3) fb_post 一則 Facebook 貼文文案（含適當表情符號與換行） 4) ig_caption 一則 Instagram 圖卡文案（含 3-5 個 hashtag） 5) video_script 一支 30-45 秒短影音（Reels/TikTok）腳本，含鏡頭與口白提示。';
+    const r = await callClaude(system, user);
+
+    const out = document.getElementById('m1-out');
+    out.innerHTML = '';
+    out.appendChild(buildBlock('部落格衛教文章 · ' + escapeHtml(r.blog_title || ''), r.blog_body || ''));
+    out.appendChild(buildBlock('FACEBOOK 貼文', r.fb_post || ''));
+    out.appendChild(buildBlock('INSTAGRAM 圖卡文案', r.ig_caption || ''));
+    out.appendChild(buildBlock('短影音腳本 REELS / TIKTOK', r.video_script || ''));
+    out.classList.add('show');
+  } catch (e) {
+    showError('m1', e.message, e.hint);
+  } finally {
+    setLoading('m1', false);
+  }
+}
+
+/* ---------- Module 2 ---------- */
+async function runModule2() {
+  const type = document.getElementById('m2-type').value;
+  const date = document.getElementById('m2-date').value.trim() || '（未指定，請於發布前補上）';
+  const desc = document.getElementById('m2-desc').value.trim();
+  const cname = document.getElementById('m2-contact-name').value.trim() || '（公關聯絡人姓名待補）';
+  const cinfo = document.getElementById('m2-contact-info').value.trim() || '（聯絡方式待補）';
+  if (!desc) { showError('m2', '請描述新聞事件內容。'); return; }
+
+  setLoading('m2', true);
+  try {
+    const system = '你是台灣醫院公關企劃部的新聞稿撰稿人，熟悉台灣媒體慣用的新聞稿格式與醫療用詞規範，語言為繁體中文。只能輸出一個 JSON 物件，不要任何前言或 Markdown code fence，鍵值為 headline, dateline, lead, body, boilerplate, contact_block，全部為字串。內容須符合 5W1H（何人何事何時何地為何如何），避免誇大不實的療效宣稱，語氣正式穩重。';
+    const user = '醫院名稱：聯新國際醫院\n新聞類型：' + type + '\n發布日期：' + date + '\n事件描述：' + desc + '\n公關聯絡人：' + cname + '\n聯絡方式：' + cinfo + '\n請產生：1) headline 新聞稿標題 2) dateline 發稿地與日期 3) lead 導言（100字內，涵蓋5W1H精華） 4) body 內文（含背景說明、引言、具體內容） 5) boilerplate 醫院簡介固定文字段落 6) contact_block 公關聯絡資訊區塊。';
+    const r = await callClaude(system, user);
+
+    const out = document.getElementById('m2-out');
+    out.innerHTML = '';
+    const full = (r.headline || '') + '\n' + (r.dateline || '') + '\n\n' + (r.lead || '') + '\n\n' + (r.body || '') + '\n\n' + (r.boilerplate || '') + '\n\n' + (r.contact_block || '');
+    out.appendChild(buildBlock('新聞稿標題', r.headline || ''));
+    out.appendChild(buildBlock('發稿資訊', r.dateline || ''));
+    out.appendChild(buildBlock('導言 LEAD', r.lead || ''));
+    out.appendChild(buildBlock('內文', r.body || ''));
+    out.appendChild(buildBlock('醫院簡介段落', r.boilerplate || ''));
+    out.appendChild(buildBlock('公關聯絡資訊', r.contact_block || ''));
+    out.appendChild(buildBlock('完整初稿（可直接複製）', full));
+    out.classList.add('show');
+  } catch (e) {
+    showError('m2', e.message, e.hint);
+  } finally {
+    setLoading('m2', false);
+  }
+}
+
+/* ---------- Module 3 ---------- */
+async function runModule3() {
+  const type = document.getElementById('m3-type').value;
+  const desc = document.getElementById('m3-desc').value.trim();
+  if (!desc) { showError('m3', '請描述事件內容。'); return; }
+
+  setLoading('m3', true);
+  try {
+    const system = '你是台灣醫院公關危機處理顧問，熟悉醫療法規精神與同理心溝通原則，語言為繁體中文。只能輸出一個 JSON 物件，不要任何前言或 Markdown code fence，鍵值為 main_response（字串）, qa_pairs（陣列，每項為 {q, a} 物件）, internal_notes（字串）。所有回應必須：先同理當事人感受、避免承認法律責任的字眼、不揣測醫療細節對錯、強調院方重視並會了解調查、提供後續聯繫窗口。qa_pairs 需包含 3 到 4 組記者可能提出的追問與建議回應。internal_notes 提供給公關人員的內部提醒（例如需與哪些單位確認後才能對外說）。';
+    const user = '醫院名稱：聯新國際醫院\n事件類型：' + type + '\n事件描述：' + desc + '\n請產生對外的公關擬答草稿。';
+    const r = await callClaude(system, user);
+
+    const out = document.getElementById('m3-out');
+    out.innerHTML = '';
+    out.appendChild(buildBlock('對外回應草稿', r.main_response || ''));
+
+    const qaWrap = document.createElement('div');
+    qaWrap.className = 'out-block';
+    const qaHead = document.createElement('h3');
+    qaHead.textContent = '媒體問答模擬 Q&A';
+    qaWrap.appendChild(qaHead);
+    const qaBody = document.createElement('div');
+    qaBody.className = 'body tight';
+    (r.qa_pairs || []).forEach(pair => {
+      const row = document.createElement('div');
+      row.className = 'qa-pair';
+      const q = document.createElement('div'); q.className = 'q'; q.textContent = pair.q || '';
+      const a = document.createElement('div'); a.className = 'a'; a.textContent = pair.a || '';
+      row.appendChild(q); row.appendChild(a);
+      qaBody.appendChild(row);
+    });
+    qaWrap.appendChild(qaBody);
+    out.appendChild(qaWrap);
+
+    out.appendChild(buildBlock('內部提醒（僅供公關團隊參考，勿對外）', r.internal_notes || ''));
+    out.classList.add('show');
+  } catch (e) {
+    showError('m3', e.message, e.hint);
+  } finally {
+    setLoading('m3', false);
+  }
+}
+
+/* ---------- Module 4 ---------- */
+async function runModule4() {
+  const dept = document.getElementById('m4-dept').value.trim();
+  const name = document.getElementById('m4-name').value.trim() || '（醫師姓名待補）';
+  const specialty = document.getElementById('m4-specialty').value.trim();
+  const angle = document.getElementById('m4-angle').value.trim() || '（無特定方向，請 AI 自行建議）';
+  if (!dept || !specialty) { showError('m4', '請至少填寫科別與專長 / 特色醫療。'); return; }
+
+  setLoading('m4', true);
+  try {
+    const system = '你是台灣醫院公關企劃部的媒體採訪企劃人員，語言為繁體中文。只能輸出一個 JSON 物件，不要任何前言或 Markdown code fence，鍵值為 angles（陣列，字串，3 到 4 個媒體曝光切入點）, outline_sections（陣列，每項為 {title, content} 物件，代表採訪大綱段落）, suggested_questions（陣列，字串，5 到 7 題具體採訪提問）。';
+    const user = '醫院名稱：聯新國際醫院\n科別：' + dept + '\n醫師：' + name + '\n專長 / 特色醫療：' + specialty + '\n希望切入方向：' + angle + '\n請產生媒體曝光切入點、採訪大綱、建議提問清單。';
+    const r = await callClaude(system, user);
+
+    const out = document.getElementById('m4-out');
+    out.innerHTML = '';
+
+    const angleWrap = document.createElement('div');
+    angleWrap.className = 'out-block';
+    const angleHead = document.createElement('h3'); angleHead.textContent = '媒體曝光切入點';
+    angleWrap.appendChild(angleHead);
+    const tagRow = document.createElement('div'); tagRow.className = 'tag-row';
+    (r.angles || []).forEach(a => {
+      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = a;
+      tagRow.appendChild(tag);
+    });
+    angleWrap.appendChild(tagRow);
+    out.appendChild(angleWrap);
+
+    const outlineWrap = document.createElement('div');
+    outlineWrap.className = 'out-block';
+    const outlineHead = document.createElement('h3'); outlineHead.textContent = '採訪大綱';
+    outlineWrap.appendChild(outlineHead);
+    (r.outline_sections || []).forEach(sec => {
+      const line = document.createElement('div'); line.className = 'oline';
+      const h4 = document.createElement('h4'); h4.textContent = sec.title || '';
+      const p = document.createElement('p'); p.textContent = sec.content || '';
+      line.appendChild(h4); line.appendChild(p);
+      outlineWrap.appendChild(line);
+    });
+    out.appendChild(outlineWrap);
+
+    const qWrap = document.createElement('div');
+    qWrap.className = 'out-block';
+    const qHead = document.createElement('h3'); qHead.textContent = '建議提問清單';
+    qWrap.appendChild(qHead);
+    (r.suggested_questions || []).forEach((q, i) => {
+      const line = document.createElement('div'); line.className = 'oline';
+      const p = document.createElement('p'); p.textContent = (i + 1) + '. ' + q;
+      line.appendChild(p);
+      qWrap.appendChild(line);
+    });
+    out.appendChild(qWrap);
+
+    out.classList.add('show');
+  } catch (e) {
+    showError('m4', e.message, e.hint);
+  } finally {
+    setLoading('m4', false);
+  }
+}
+
+function buildBlock(title, text) {
+  const wrap = document.createElement('div');
+  wrap.className = 'out-block';
+  const h3 = document.createElement('h3');
+  const span = document.createElement('span');
+  span.textContent = title;
+  const btn = document.createElement('button');
+  btn.className = 'copy';
+  btn.textContent = '複製';
+  btn.addEventListener('click', () => copyText(btn, text));
+  h3.appendChild(span);
+  h3.appendChild(btn);
+  const body = document.createElement('div');
+  body.className = 'body';
+  body.textContent = text;
+  wrap.appendChild(h3);
+  wrap.appendChild(body);
+  return wrap;
+}
+</script>
+</body>
+</html>
